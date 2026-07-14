@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>dev.ikm.build</groupId>
+        <artifactId>parent</artifactId>
+        <version>1.64.0</version>
+        <relativePath></relativePath>
+    </parent>
+
+    <groupId>dev.ikm.jpms</groupId>
+    <artifactId>httpcore4</artifactId>
+    <name>httpcore4</name>
+    <version>4.4.16-r1-SNAPSHOT</version>
+
+    <properties>
+        <!-- change release here-->
+        <core.artifact.version>4.4.16</core.artifact.version>
+        <core.artifact.release>r1</core.artifact.release>
+
+        <maven.moditect.plugin>1.2.2.Final</maven.moditect.plugin>
+    </properties>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>${basedir}/</directory>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+            </resource>
+        </resources>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.moditect</groupId>
+                    <artifactId>moditect-maven-plugin</artifactId>
+                    <version>${maven.moditect.plugin}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.moditect</groupId>
+                <artifactId>moditect-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>add-module-infos</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>add-module-info</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/moditect</outputDirectory>
+                            <overwriteExistingFiles>true</overwriteExistingFiles>
+                            <modules>
+                                <module>
+                                    <artifact>
+                                        <groupId>org.apache.httpcomponents</groupId>
+                                        <artifactId>httpcore</artifactId>
+                                        <version>${core.artifact.version}</version>
+                                    </artifact>
+                                    <moduleInfoSource>
+                                        module dev.ikm.jpms.httpcore {
+                                            exports org.apache.http;
+                                            exports org.apache.http.annotation;
+                                            exports org.apache.http.concurrent;
+                                            exports org.apache.http.config;
+                                            exports org.apache.http.entity;
+                                            exports org.apache.http.impl;
+                                            exports org.apache.http.impl.bootstrap;
+                                            exports org.apache.http.impl.entity;
+                                            exports org.apache.http.impl.io;
+                                            exports org.apache.http.impl.pool;
+                                            exports org.apache.http.io;
+                                            exports org.apache.http.message;
+                                            exports org.apache.http.params;
+                                            exports org.apache.http.pool;
+                                            exports org.apache.http.protocol;
+                                            exports org.apache.http.ssl;
+                                            exports org.apache.http.util;
+                                        }
+                                    </moduleInfoSource>
+                                </module>
+                            </modules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>prepare-package</phase>
+                        <configuration>
+                            <target>
+                                <echo message="unzipping file"/>
+                                <unzip src="${project.build.directory}/moditect/httpcore-${core.artifact.version}.jar"
+                                       dest="${project.build.directory}/classes/"/>
+                            </target>
+                        </configuration>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <phase>prepare-package</phase>
+                        <id>remove-signature</id>
+                        <configuration>
+                            <target>
+                                <echo message="Deleting signature files"/>
+                                <delete>
+                                    <fileset dir="${project.build.outputDirectory}/META-INF" includes="*.RSA,*.DSA,*.SF" />
+                                </delete>
+                            </target>
+                        </configuration>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
